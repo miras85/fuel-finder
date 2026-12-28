@@ -116,6 +116,7 @@ const els = {
   reportModalDesc: document.getElementById('report-modal-desc'),
   reportLinkGithub: document.getElementById('report-link-github'),
   reportLinkOsm: document.getElementById('report-link-osm'),
+  btnRefreshApp: document.getElementById('btn-refresh-app'),
   iosBanner: document.getElementById('ios-banner'),
   iosBannerClose: document.getElementById('ios-banner-close')
 };
@@ -226,8 +227,10 @@ function syncControlsUI() {
   els.chipTier1.classList.toggle('active', hasTier2 && onlyTier1);
   els.chipTier1.setAttribute('aria-pressed', String(hasTier2 && onlyTier1));
 
-  // Radius & Sort chips
+  // Radius & Sort pills (sort pill only shown when Tier 2 exists, e.g. DKV)
   els.chipRadiusText.textContent = `${radiusKm} km`;
+  els.chipSort.classList.toggle('hidden', !hasTier2);
+  els.chipSort.classList.toggle('by-distance', sortBy === 'distance');
   els.chipSortText.textContent = sortBy === 'priority' ? 'Priorytet' : 'Najbliżej';
 
   // Sheet subtitle
@@ -822,6 +825,24 @@ function bindEvents() {
   els.inputCarDkv.addEventListener('change', () => updateCarName('dkv', els.inputCarDkv));
   els.inputCarRoutex.addEventListener('change', () => updateCarName('routex', els.inputCarRoutex));
 
+  // Manual app refresh button in Settings
+  els.btnRefreshApp?.addEventListener('click', async () => {
+    showToast('Odświeżam aplikację…', 2000);
+    try {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        await reg?.update();
+      }
+    } catch {
+      // Proceed to reload regardless
+    }
+    window.location.reload();
+  });
+
   // iOS install banner dismiss
   els.iosBannerClose.addEventListener('click', () => {
     els.iosBanner.classList.add('hidden');
@@ -841,9 +862,33 @@ function maybeShowIosInstallBanner() {
 }
 
 function registerServiceWorker() {
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (
+    !('serviceWorker' in navigator) ||
+    !(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+  ) {
+    return;
   }
+
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let reloading = false;
+
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    window.location.reload();
+  });
+
+  navigator.serviceWorker
+    .register('./sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      reg.update().catch(() => {});
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          reg.update().catch(() => {});
+        }
+      });
+    })
+    .catch(() => {});
 }
 
 function escapeHtml(str) {

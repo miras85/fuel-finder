@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-finder-v4';
+const CACHE_NAME = 'fuel-finder-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -44,10 +44,10 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Network-first for HTML & local app shell so updates propagate smoothly on iOS
+  // Network-first with no-cache for HTML & local app shell so iOS PWA always picks up updates
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((response) => {
           if (response.ok) {
             const copy = response.clone();

@@ -564,6 +564,40 @@ body {
   text-overflow: ellipsis;
 }
 
+.sheet-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.sort-pill {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-subtle);
+  color: var(--text);
+  height: 32px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: transform 0.12s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.sort-pill:active {
+  transform: scale(0.95);
+}
+
+.sort-pill.by-distance {
+  background: var(--tier2-soft);
+  color: var(--tier2);
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
 .sheet-toggle-btn {
   appearance: none;
   border: 0;
@@ -1232,6 +1266,35 @@ body {
   font-size: 12.5px;
   line-height: 1.5;
   color: var(--text-secondary);
+}
+
+.version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.version-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.btn-refresh-app {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text);
+  height: 30px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 /* One-time iOS Install Banner */
