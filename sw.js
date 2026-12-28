@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fuel-finder-v3';
+const CACHE_NAME = 'fuel-finder-v4';
 const APP_SHELL = [
   './',
   './index.html',

@@ -130,7 +130,7 @@ body {
 /* Top Floating Controls */
 .top-overlay {
   position: absolute;
-  top: calc(var(--safe-top) + 10px);
+  top: calc(env(safe-area-inset-top, 0px) + 18px);
   left: 12px;
   right: 12px;
   z-index: 500;
@@ -149,10 +149,12 @@ body {
 /* Segmented Card + Vehicle Switcher */
 .card-switcher {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   border-radius: 18px;
+  background: var(--surface-strong);
   box-shadow: var(--shadow-md);
 }
 
@@ -178,10 +180,12 @@ body {
 .switcher-btn {
   position: relative;
   z-index: 2;
+  transform: translate3d(0, 0, 0);
+  -webkit-transform: translate3d(0, 0, 0);
   appearance: none;
   border: 0;
   background: transparent;
-  padding: 8px 10px;
+  padding: 9px 10px;
   border-radius: 14px;
   display: flex;
   flex-direction: column;
