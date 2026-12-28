@@ -736,6 +736,38 @@ body {
   }
 }
 
+.station-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+
+.btn-report-mini {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  width: 34px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.btn-report-mini:active {
+  transform: scale(0.94);
+  color: var(--text);
+}
+
+.btn-report-mini svg {
+  width: 14px;
+  height: 14px;
+}
+
 .btn-nav {
   appearance: none;
   border: 0;
@@ -1111,6 +1143,78 @@ body {
   border-radius: 8px;
   background: var(--surface-subtle);
   color: var(--text);
+}
+
+.btn-outline-full {
+  appearance: none;
+  width: 100%;
+  border: 1.5px solid var(--border-strong);
+  background: var(--surface-card);
+  color: var(--text);
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.btn-outline-full svg {
+  width: 16px;
+  height: 16px;
+  color: var(--tier1);
+}
+
+.report-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+.report-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-btn {
+  text-decoration: none;
+  border-radius: 14px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.report-btn:active {
+  transform: scale(0.98);
+}
+
+.report-btn span {
+  font-size: 14.5px;
+  font-weight: 700;
+}
+
+.report-btn small {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.report-btn.primary {
+  background: var(--tier1);
+  color: #FFFFFF;
+}
+
+.report-btn.secondary {
+  background: var(--surface-card);
+  color: var(--text);
+  border: 1.5px solid var(--border-strong);
 }
 
 .install-box {

@@ -3,6 +3,8 @@ import {
   DEFAULT_CENTER,
   DEFAULT_VEHICLES,
   RADIUS_OPTIONS_KM,
+  applyStationOverride,
+  buildReportLinks,
   evaluateStation,
   getRegionRules
 } from './config.js';
@@ -107,6 +109,13 @@ const els = {
   inputCarRoutex: document.getElementById('input-car-routex'),
   legendHeading: document.getElementById('legend-heading'),
   legendContent: document.getElementById('legend-content'),
+  btnReportMissing: document.getElementById('btn-report-missing'),
+  reportModal: document.getElementById('report-modal'),
+  btnCloseReport: document.getElementById('btn-close-report'),
+  reportModalTitle: document.getElementById('report-modal-title'),
+  reportModalDesc: document.getElementById('report-modal-desc'),
+  reportLinkGithub: document.getElementById('report-link-github'),
+  reportLinkOsm: document.getElementById('report-link-osm'),
   iosBanner: document.getElementById('ios-banner'),
   iosBannerClose: document.getElementById('ios-banner-close')
 };
@@ -281,7 +290,8 @@ function computeFilteredStations() {
   const refPoint = state.userPos || state.searchCenter;
 
   const matched = [];
-  for (const st of state.rawStations) {
+  for (const rawSt of state.rawStations) {
+    const st = applyStationOverride(rawSt);
     const stationInPoland = isInPoland(st.lat, st.lng);
     const match = evaluateStation(st.tags, card, regionMode, stationInPoland);
     if (!match) continue;
@@ -427,19 +437,33 @@ function renderStationList() {
               ${st.is24h ? '<span class="open-24h">24h</span>' : ''}
             </div>
           </div>
-          <a
-            class="btn-nav"
-            href="${escapeHtml(navUrl)}"
-            target="_blank"
-            rel="noopener noreferrer"
-            data-nav-btn="true"
-            aria-label="Nawiguj do ${escapeHtml(st.brandName)}"
-          >
-            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z" />
-            </svg>
-            <span>Nawiguj</span>
-          </a>
+          <div class="station-actions">
+            <button
+              type="button"
+              class="btn-report-mini"
+              data-report-id="${escapeHtml(st.id)}"
+              title="Zgłoś błędną sieć lub błąd danych"
+              aria-label="Zgłoś błąd dla ${escapeHtml(st.brandName)}"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+            </button>
+            <a
+              class="btn-nav"
+              href="${escapeHtml(navUrl)}"
+              target="_blank"
+              rel="noopener noreferrer"
+              data-nav-btn="true"
+              aria-label="Nawiguj do ${escapeHtml(st.brandName)}"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2L4.5 20.29l.71.71L12 18l6.79 3 .71-.71z" />
+              </svg>
+              <span>Nawiguj</span>
+            </a>
+          </div>
         </article>
       `;
     })
@@ -448,9 +472,43 @@ function renderStationList() {
   els.stationList.querySelectorAll('.station-card').forEach((cardEl) => {
     cardEl.addEventListener('click', (e) => {
       if (e.target.closest('[data-nav-btn]')) return;
+      const reportBtn = e.target.closest('[data-report-id]');
+      if (reportBtn) {
+        const target = state.filteredStations.find((s) => s.id === reportBtn.dataset.reportId);
+        if (target) openReportModal(target);
+        return;
+      }
       selectStation(cardEl.dataset.id, { scrollList: false, panMap: true });
     });
   });
+}
+
+function openReportModal(station = null) {
+  const center = map ? map.getCenter() : state.searchCenter;
+  const lat = station ? station.lat : center.lat;
+  const lng = station ? station.lng : center.lng;
+  const { osmUrl, githubUrl } = buildReportLinks({
+    station,
+    lat,
+    lng,
+    card: state.prefs.card,
+    region: getEffectiveRegion()
+  });
+
+  if (station) {
+    els.reportModalTitle.textContent = `Zgłoś błąd: ${station.brandName}`;
+    els.reportModalDesc.textContent =
+      `Jeśli stacja${station.address ? ` (${station.address})` : ''} zmieniła sieć lub ma błędne dane, możesz zgłosić ją jednym kliknięciem albo poprawić bezpośrednio w OpenStreetMap.`;
+  } else {
+    els.reportModalTitle.textContent = 'Zgłoś brakującą stację';
+    els.reportModalDesc.textContent =
+      `Brakuje stacji w bieżącym obszarze mapy (${lat.toFixed(4)}, ${lng.toFixed(4)})? Wyślij zgłoszenie z gotowymi współrzędnymi lub dodaj ją w OpenStreetMap.`;
+  }
+
+  els.reportLinkGithub.href = githubUrl;
+  els.reportLinkOsm.href = osmUrl;
+  els.modal.classList.add('hidden');
+  els.reportModal.classList.remove('hidden');
 }
 
 function selectStation(stationId, { scrollList = false, panMap = false } = {}) {
@@ -735,6 +793,14 @@ function bindEvents() {
   els.btnCloseModal.addEventListener('click', closeModal);
   els.modal.addEventListener('click', (e) => {
     if (e.target === els.modal) closeModal();
+  });
+
+  // Report Modal
+  const closeReportModal = () => els.reportModal.classList.add('hidden');
+  els.btnReportMissing.addEventListener('click', () => openReportModal(null));
+  els.btnCloseReport.addEventListener('click', closeReportModal);
+  els.reportModal.addEventListener('click', (e) => {
+    if (e.target === els.reportModal) closeReportModal();
   });
 
   els.navPicker.querySelectorAll('.nav-opt').forEach((btn) => {

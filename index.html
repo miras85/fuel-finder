@@ -211,12 +211,47 @@
             <div id="legend-content" class="legend-content"></div>
           </div>
 
+          <!-- Report missing or outdated station -->
+          <div class="modal-section">
+            <h3 class="section-label">Zgłaszanie zmian na mapie</h3>
+            <button type="button" class="btn-outline-full" id="btn-report-missing">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
+                <line x1="4" y1="22" x2="4" y2="15" />
+              </svg>
+              <span>Brakuje stacji lub błędna sieć? Zgłoś</span>
+            </button>
+          </div>
+
           <!-- iOS PWA installation tip -->
           <div class="modal-section install-box">
             <h3 class="section-label">Instalacja na iPhone (bez limitu 7 dni)</h3>
             <p class="install-text">
               Otwórz tę stronę w <strong>Safari</strong>, kliknij przycisk <strong>Udostępnij</strong> (kwadrat ze strzałką w górę) i wybierz <strong>„Do ekranu początkowego”</strong>. Aplikacja będzie działać na pełnym ekranie i nigdy nie wygaśnie.
             </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Report Outdated / Missing Station Modal -->
+    <div class="modal-backdrop hidden" id="report-modal" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+      <div class="modal-card glass">
+        <div class="modal-header">
+          <h2 id="report-modal-title" class="modal-title">Zgłoś błąd lub brak stacji</h2>
+          <button type="button" class="modal-close" id="btn-close-report" aria-label="Zamknij">✕</button>
+        </div>
+        <div class="modal-content">
+          <p id="report-modal-desc" class="report-desc"></p>
+          <div class="report-actions">
+            <a id="report-link-github" class="report-btn primary" href="#" target="_blank" rel="noopener noreferrer">
+              <span>Zgłoś korektę w aplikacji (GitHub)</span>
+              <small>Gotowy formularz z ID i współrzędnymi stacji</small>
+            </a>
+            <a id="report-link-osm" class="report-btn secondary" href="#" target="_blank" rel="noopener noreferrer">
+              <span>Edytuj bezpośrednio w OpenStreetMap</span>
+              <small>Aktualizuje mapę dla wszystkich użytkowników</small>
+            </a>
           </div>
         </div>
       </div>

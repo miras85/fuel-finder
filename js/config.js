@@ -1,3 +1,81 @@
+export const GITHUB_REPO = 'miras85/fuel-finder';
+
+/**
+ * Local overrides for stations whose OSM tags are outdated (e.g. rebranded).
+ * Key format: `${osmType}_${osmId}` (e.g. `node_3705695147`).
+ */
+export const STATION_OVERRIDES = {
+  node_3705695147: {
+    brand: 'Circle K',
+    name: 'Circle K',
+    operator: 'Circle K',
+    address: '3 Maja 589, Ropczyce'
+  }
+};
+
+export function applyStationOverride(station) {
+  if (!station) return station;
+  const override = STATION_OVERRIDES[station.id];
+  if (!override) return station;
+  return {
+    ...station,
+    tags: {
+      ...(station.tags || {}),
+      ...(override.brand ? { brand: override.brand } : {}),
+      ...(override.name ? { name: override.name } : {}),
+      ...(override.operator ? { operator: override.operator } : {})
+    },
+    rawName: override.name || override.brand || station.rawName,
+    address: override.address || station.address
+  };
+}
+
+/**
+ * Build direct OpenStreetMap link and pre-filled GitHub Issue URL for reporting
+ * an outdated brand or a missing fuel station.
+ */
+export function buildReportLinks({ station = null, lat, lng, card = 'dkv', region = 'pl' }) {
+  const safeLat = Number.isFinite(lat) ? lat.toFixed(6) : '';
+  const safeLng = Number.isFinite(lng) ? lng.toFixed(6) : '';
+
+  let osmUrl = `https://www.openstreetmap.org/#map=17/${safeLat}/${safeLng}`;
+  let title = 'Zgłoszenie: brakująca stacja paliw';
+  let bodyLines = [
+    '### Zgłoszenie brakującej lub błędnej stacji',
+    `- **Współrzędne:** ${safeLat}, ${safeLng}`,
+    `- **Aktywna karta:** ${card.toUpperCase()} (${region.toUpperCase()})`,
+    `- **Mapa OSM:** ${osmUrl}`,
+    '',
+    '**Poprawna sieć (np. Circle K, Moya, BP):** ',
+    '**Adres / opis:** '
+  ];
+
+  if (station) {
+    const [osmType, osmId] = String(station.id || '').split('_');
+    if ((osmType === 'node' || osmType === 'way' || osmType === 'relation') && osmId) {
+      osmUrl = `https://www.openstreetmap.org/${osmType}/${osmId}`;
+    }
+    title = `Korekta stacji: ${station.brandName || station.rawName} (${station.id})`;
+    bodyLines = [
+      '### Zgłoszenie błędu danych stacji',
+      `- **ID OSM:** \`${station.id}\``,
+      `- **Obecnie wyświetlana sieć:** ${station.brandName || station.rawName}`,
+      `- **Adres:** ${station.address || 'brak'}`,
+      `- **Współrzędne:** ${safeLat}, ${safeLng}`,
+      `- **Link do edycji w OSM:** ${osmUrl}`,
+      '',
+      '**Poprawna sieć (np. Circle K, Moya, Orlen):** ',
+      '**Dodatkowe uwagi:** '
+    ];
+  }
+
+  const githubUrl =
+    `https://github.com/${GITHUB_REPO}/issues/new?` +
+    `title=${encodeURIComponent(title)}&body=${encodeURIComponent(bodyLines.join('\n'))}`;
+
+  return { osmUrl, githubUrl };
+}
+
 export const DEFAULT_VEHICLES = {
   dkv: 'KGM Actyon',
   routex: 'Audi Q3'

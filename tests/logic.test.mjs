@@ -1,7 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { DEFAULT_VEHICLES, evaluateStation, matchStation, normalizeText } from '../js/config.js';
+import {
+  DEFAULT_VEHICLES,
+  applyStationOverride,
+  buildReportLinks,
+  evaluateStation,
+  matchStation,
+  normalizeText
+} from '../js/config.js';
 import { buildNavUrl, distanceKm, formatDistance, isInPoland } from '../js/geo.js';
 
 test('default vehicles are assigned to cards', () => {
@@ -149,6 +156,44 @@ test('evaluateStation never shows Shell in Poland even when EU filter is selecte
   // Routex strictly includes only stations inside Poland
   assert.equal(evaluateStation({ brand: 'BP' }, 'routex', 'auto', true)?.tier, 1);
   assert.equal(evaluateStation({ brand: 'BP' }, 'routex', 'auto', false), null);
+});
+
+test('applyStationOverride corrects Ropczyce node_3705695147 from Orlen to Circle K', () => {
+  const osmStation = {
+    id: 'node_3705695147',
+    lat: 50.0304454,
+    lng: 21.5704131,
+    tags: { amenity: 'fuel', brand: 'Orlen', operator: 'Orlen' },
+    rawName: 'Orlen',
+    address: ''
+  };
+
+  const fixed = applyStationOverride(osmStation);
+  assert.equal(fixed.tags.brand, 'Circle K');
+  assert.equal(fixed.address, '3 Maja 589, Ropczyce');
+
+  const routexMatch = evaluateStation(fixed.tags, 'routex', 'auto', true);
+  assert.equal(routexMatch?.brandName, 'Circle K');
+  assert.equal(routexMatch?.tier, 1);
+
+  const dkvMatch = evaluateStation(fixed.tags, 'dkv', 'auto', true);
+  assert.equal(dkvMatch?.brandName, 'Circle K');
+  assert.equal(dkvMatch?.tier, 2);
+});
+
+test('buildReportLinks generates valid GitHub Issue and OSM links', () => {
+  const stationLinks = buildReportLinks({
+    station: { id: 'node_3705695147', brandName: 'Circle K', address: '3 Maja 589, Ropczyce' },
+    lat: 50.030445,
+    lng: 21.570413
+  });
+  assert.equal(stationLinks.osmUrl, 'https://www.openstreetmap.org/node/3705695147');
+  assert.match(stationLinks.githubUrl, /^https:\/\/github\.com\/miras85\/fuel-finder\/issues\/new\?/);
+  assert.match(stationLinks.githubUrl, /node_3705695147/);
+
+  const missingLinks = buildReportLinks({ lat: 50.05, lng: 21.60, card: 'routex', region: 'pl' });
+  assert.equal(missingLinks.osmUrl, 'https://www.openstreetmap.org/#map=17/50.050000/21.600000');
+  assert.match(missingLinks.githubUrl, /50\.050000/);
 });
 
 test('distanceKm, formatDistance, and buildNavUrl work properly', () => {
