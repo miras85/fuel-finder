@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0EA571" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0B1220" media="(prefers-color-scheme: dark)" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fuel Finder" />
+  <meta name="description" content="Bezkosztowa aplikacja do znajdowania preferowanych stacji paliw dla kart DKV (KGM Actyon) i Routex (Audi Q3)." />
+
+  <title>Fuel Finder — DKV & Routex</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- Full-screen interactive map -->
+    <div id="map" class="map" aria-label="Mapa stacji paliw"></div>
+
+    <!-- Top floating controls -->
+    <header class="top-overlay">
+      <!-- Segmented card + vehicle switcher -->
+      <div class="card-switcher glass" role="tablist" aria-label="Wybór karty paliwowej">
+        <div class="switcher-thumb" id="switcher-thumb" aria-hidden="true"></div>
+        <button
+          type="button"
+          class="switcher-btn active"
+          data-card="dkv"
+          role="tab"
+          aria-selected="true"
+          id="tab-dkv"
+        >
+          <span class="switcher-card">DKV</span>
+          <span class="switcher-car" id="car-label-dkv">KGM Actyon</span>
+        </button>
+        <button
+          type="button"
+          class="switcher-btn"
+          data-card="routex"
+          role="tab"
+          aria-selected="false"
+          id="tab-routex"
+        >
+          <span class="switcher-card">Routex</span>
+          <span class="switcher-car" id="car-label-routex">Audi Q3</span>
+        </button>
+      </div>
+
+      <!-- Compact filter chips + search & settings -->
+      <div class="toolbar-row">
+        <div class="chips-scroll" role="group" aria-label="Filtry stacji">
+          <button type="button" class="chip glass" id="chip-region" title="Zmień region reguł DKV">
+            <span class="chip-dot" aria-hidden="true"></span>
+            <span id="chip-region-text">Auto · PL</span>
+          </button>
+
+          <button type="button" class="chip glass" id="chip-tier1" aria-pressed="false">
+            <span class="chip-star" aria-hidden="true">★</span>
+            <span>Max rabat</span>
+          </button>
+
+          <button type="button" class="chip glass" id="chip-radius" title="Zmień promień wyszukiwania">
+            <span id="chip-radius-text">15 km</span>
+          </button>
+
+          <button type="button" class="chip glass" id="chip-sort" title="Zmień sortowanie">
+            <span id="chip-sort-text">Priorytet</span>
+          </button>
+        </div>
+
+        <div class="icon-actions">
+          <button type="button" class="icon-btn glass" id="btn-search-toggle" aria-label="Szukaj miejscowości" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <line x1="20" y1="20" x2="16.2" y2="16.2" />
+            </svg>
+          </button>
+          <button type="button" class="icon-btn glass" id="btn-settings" aria-label="Ustawienia i lista sieci">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <circle cx="9" cy="7" r="2.2" fill="currentColor" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+              <circle cx="15" cy="17" r="2.2" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Expandable city/place search bar -->
+      <div class="search-panel glass hidden" id="search-panel">
+        <form id="search-form" class="search-form" autocomplete="off">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Wpisz miasto lub miejscowość (np. Poznań, Monachium)…"
+            enterkeyhint="search"
+          />
+          <button type="button" class="search-clear hidden" id="search-clear" aria-label="Wyczyść">✕</button>
+        </form>
+        <ul class="search-results hidden" id="search-results" role="listbox"></ul>
+      </div>
+
+      <!-- Floating "Search this area" button when map is panned -->
+      <div class="area-btn-wrap">
+        <button type="button" class="area-btn hidden" id="btn-search-area">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="23 4 23 10 17 10" />
+            <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+          </svg>
+          <span>Szukaj w tym obszarze</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Floating GPS locate button -->
+    <button type="button" class="fab-locate glass" id="btn-locate" aria-label="Moja lokalizacja GPS" title="Moja lokalizacja GPS">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="3 11 22 2 13 21 11 13 3 11" />
+      </svg>
+    </button>
+
+    <!-- Toast notification -->
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- iOS-style 3-state Bottom Sheet -->
+    <section class="sheet glass" id="sheet" data-state="half" aria-label="Lista stacji paliw">
+      <div class="sheet-header" id="sheet-drag-zone">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="sheet-summary-row">
+          <div class="sheet-titles">
+            <h1 class="sheet-title" id="sheet-title">Szukam stacji…</h1>
+            <p class="sheet-subtitle" id="sheet-subtitle">KGM Actyon • Karta DKV (Polska)</p>
+          </div>
+          <button type="button" class="sheet-toggle-btn" id="btn-sheet-toggle" aria-label="Zmień wysokość listy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sheet-body" id="sheet-body">
+        <div id="station-list" class="station-list"></div>
+      </div>
+    </section>
+
+    <!-- Settings & Brand Legend Modal -->
+    <div class="modal-backdrop hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card glass">
+        <div class="modal-header">
+          <h2 id="modal-title" class="modal-title">Ustawienia i sieci</h2>
+          <button type="button" class="modal-close" id="btn-close-modal" aria-label="Zamknij">✕</button>
+        </div>
+
+        <div class="modal-content">
+          <!-- Navigation app selector -->
+          <div class="modal-section">
+            <h3 class="section-label">Domyślna nawigacja</h3>
+            <div class="nav-picker" id="nav-picker" role="radiogroup" aria-label="Aplikacja nawigacyjna">
+              <button type="button" class="nav-opt" data-nav="apple">
+                <span class="nav-opt-title">Apple Maps</span>
+                <span class="nav-opt-sub">Systemowa iOS</span>
+              </button>
+              <button type="button" class="nav-opt" data-nav="google">
+                <span class="nav-opt-title">Google Maps</span>
+                <span class="nav-opt-sub">Korki na żywo</span>
+              </button>
+              <button type="button" class="nav-opt" data-nav="waze">
+                <span class="nav-opt-title">Waze</span>
+                <span class="nav-opt-sub">Ostrzeżenia</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Vehicle names -->
+          <div class="modal-section">
+            <h3 class="section-label">Przypisane samochody</h3>
+            <div class="vehicle-inputs">
+              <label class="field">
+                <span class="field-label">Karta DKV</span>
+                <input type="text" id="input-car-dkv" class="field-input" maxlength="28" placeholder="np. KGM Actyon" />
+              </label>
+              <label class="field">
+                <span class="field-label">Karta Routex</span>
+                <input type="text" id="input-car-routex" class="field-input" maxlength="28" placeholder="np. Audi Q3" />
+              </label>
+            </div>
+          </div>
+
+          <!-- Active card brand legend -->
+          <div class="modal-section">
+            <h3 class="section-label" id="legend-heading">Preferowane sieci</h3>
+            <div id="legend-content" class="legend-content"></div>
+          </div>
+
+          <!-- iOS PWA installation tip -->
+          <div class="modal-section install-box">
+            <h3 class="section-label">Instalacja na iPhone (bez limitu 7 dni)</h3>
+            <p class="install-text">
+              Otwórz tę stronę w <strong>Safari</strong>, kliknij przycisk <strong>Udostępnij</strong> (kwadrat ze strzałką w górę) i wybierz <strong>„Do ekranu początkowego”</strong>. Aplikacja będzie działać na pełnym ekranie i nigdy nie wygaśnie.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- One-time iOS Safari install banner -->
+    <div class="ios-banner glass hidden" id="ios-banner">
+      <div class="ios-banner-text">
+        <strong>Dodaj na ekran iPhone'a</strong>
+        <span>Safari → Udostępnij → „Do ekranu początkowego”</span>
+      </div>
+      <button type="button" class="ios-banner-close" id="ios-banner-close" aria-label="Ukryj podpowiedź">✕</button>
+    </div>
+  </div>
+
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

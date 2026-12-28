@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0EA571"/>
+      <stop offset="100%" stop-color="#056E4B"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="256" rx="112" fill="url(#shine)"/>
+  <!-- Fuel dispenser body -->
+  <g transform="translate(120, 108)">
+    <!-- Base -->
+    <rect x="10" y="268" width="196" height="28" rx="14" fill="#FFFFFF"/>
+    <!-- Pump housing -->
+    <rect x="28" y="18" width="160" height="256" rx="28" fill="#FFFFFF"/>
+    <!-- Screen -->
+    <rect x="52" y="48" width="112" height="72" rx="14" fill="#078157"/>
+    <!-- Star inside screen -->
+    <path d="M108 62 L114 76 L129 77.5 L117.5 87.5 L121 102 L108 94.5 L95 102 L98.5 87.5 L87 77.5 L102 76 Z" fill="#FDE047"/>
+    <!-- Lower accent bar -->
+    <rect x="66" y="150" width="84" height="16" rx="8" fill="#D1FAE5"/>
+    <rect x="82" y="182" width="52" height="14" rx="7" fill="#D1FAE5"/>
+    <!-- Hose + nozzle -->
+    <path d="M188 104 L214 104 C228 104 238 114 238 128 L238 206 C238 220 248 230 262 230 C276 230 286 220 286 206 L286 112 C286 92 276 74 260 62 L238 46" fill="none" stroke="#FFFFFF" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Nozzle tip -->
+    <path d="M252 60 L276 92 L254 106 L232 76 Z" fill="#FFFFFF"/>
+  </g>
+</svg>
