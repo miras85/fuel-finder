@@ -145,17 +145,21 @@
             <h1 class="sheet-title" id="sheet-title">Szukam stacji…</h1>
             <p class="sheet-subtitle" id="sheet-subtitle">KGM Actyon • Karta DKV (Polska)</p>
           </div>
-          <div class="sheet-header-actions">
-            <button type="button" class="sort-pill" id="chip-sort" title="Zmień sortowanie listy">
-              <span aria-hidden="true">↕</span>
-              <span id="chip-sort-text">Priorytet</span>
-            </button>
-            <button type="button" class="sheet-toggle-btn" id="btn-sheet-toggle" aria-label="Zmień wysokość listy">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="18 15 12 9 6 15" />
-              </svg>
-            </button>
-          </div>
+          <button type="button" class="sheet-toggle-btn" id="btn-sheet-toggle" aria-label="Zmień wysokość listy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="sort-segment" id="sort-segment" data-active="priority" role="tablist" aria-label="Sortowanie stacji">
+          <div class="sort-segment-thumb" aria-hidden="true"></div>
+          <button type="button" class="sort-segment-btn active" data-sort="priority" role="tab" aria-selected="true">
+            Priorytet rabatów
+          </button>
+          <button type="button" class="sort-segment-btn" data-sort="distance" role="tab" aria-selected="false">
+            Najbliżej mnie
+          </button>
         </div>
       </div>
 
@@ -232,7 +236,7 @@
               Otwórz tę stronę w <strong>Safari</strong>, kliknij przycisk <strong>Udostępnij</strong> (kwadrat ze strzałką w górę) i wybierz <strong>„Do ekranu początkowego”</strong>. Aplikacja aktualizuje się automatycznie — nie trzeba jej przypinać ponownie.
             </p>
             <div class="version-row">
-              <span class="version-label" id="app-version">Wersja v1.4</span>
+              <span class="version-label" id="app-version">Wersja v1.5</span>
               <button type="button" class="btn-refresh-app" id="btn-refresh-app">Odśwież aplikację</button>
             </div>
           </div>

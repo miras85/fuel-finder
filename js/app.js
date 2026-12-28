@@ -84,8 +84,7 @@ const els = {
   chipTier1: document.getElementById('chip-tier1'),
   chipRadius: document.getElementById('chip-radius'),
   chipRadiusText: document.getElementById('chip-radius-text'),
-  chipSort: document.getElementById('chip-sort'),
-  chipSortText: document.getElementById('chip-sort-text'),
+  sortSegment: document.getElementById('sort-segment'),
   btnSearchToggle: document.getElementById('btn-search-toggle'),
   searchPanel: document.getElementById('search-panel'),
   searchForm: document.getElementById('search-form'),
@@ -227,11 +226,15 @@ function syncControlsUI() {
   els.chipTier1.classList.toggle('active', hasTier2 && onlyTier1);
   els.chipTier1.setAttribute('aria-pressed', String(hasTier2 && onlyTier1));
 
-  // Radius & Sort pills (sort pill only shown when Tier 2 exists, e.g. DKV)
+  // Radius & Sort segmented control (only shown when Tier 2 exists, e.g. DKV)
   els.chipRadiusText.textContent = `${radiusKm} km`;
-  els.chipSort.classList.toggle('hidden', !hasTier2);
-  els.chipSort.classList.toggle('by-distance', sortBy === 'distance');
-  els.chipSortText.textContent = sortBy === 'priority' ? 'Priorytet' : 'Najbliżej';
+  els.sortSegment.classList.toggle('hidden', !hasTier2);
+  els.sortSegment.dataset.active = sortBy;
+  els.sortSegment.querySelectorAll('.sort-segment-btn').forEach((btn) => {
+    const isActive = btn.dataset.sort === sortBy;
+    btn.classList.toggle('active', isActive);
+    btn.setAttribute('aria-selected', String(isActive));
+  });
 
   // Sheet subtitle
   const carName = vehicles[card] || DEFAULT_VEHICLES[card];
@@ -653,12 +656,16 @@ function bindEvents() {
     loadStations();
   });
 
-  // Sort toggle
-  els.chipSort.addEventListener('click', () => {
-    state.prefs.sortBy = state.prefs.sortBy === 'priority' ? 'distance' : 'priority';
-    savePrefs(state.prefs);
-    syncControlsUI();
-    refreshView();
+  // Sort segmented control
+  els.sortSegment.querySelectorAll('.sort-segment-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const nextSort = btn.dataset.sort;
+      if (state.prefs.sortBy === nextSort) return;
+      state.prefs.sortBy = nextSort;
+      savePrefs(state.prefs);
+      syncControlsUI();
+      refreshView();
+    });
   });
 
   // Search toggle & place autocomplete
@@ -745,7 +752,7 @@ function bindEvents() {
   let dragStartHeight = null;
 
   els.sheetDragZone.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('button')) return;
+    if (e.target.closest('button') || e.target.closest('.sort-segment')) return;
     dragStartY = e.clientY;
     dragStartHeight = els.sheet.getBoundingClientRect().height;
     els.sheet.classList.add('dragging');
